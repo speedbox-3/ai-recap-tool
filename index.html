@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#050816" />
+  <title>Movie Recap Tool — One Click • Auto Recap • Full Dub</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Stylesheets (Base Structure + Dark Neon Cyberpunk Glassmorphism Theme) -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="redesign.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-logo">🎬</div>
+        <div>
+          <h2>Movie</h2>
+          <span>Recap Tool</span>
+        </div>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-nav="studio" onclick="UI.switchView('studio')"><i class="fa-solid fa-wand-magic-sparkles"></i> Recap Studio</li>
+        <li class="nav-item" data-nav="1" onclick="UI.goStep(1)"><i class="fa-solid fa-film"></i> 1. Video Import</li>
+        <li class="nav-item" data-nav="2" onclick="UI.goStep(2)"><i class="fa-solid fa-closed-captioning"></i> 2. Transcription</li>
+        <li class="nav-item" data-nav="3" onclick="UI.goStep(3)"><i class="fa-solid fa-language"></i> 3. Translation</li>
+        <li class="nav-item" data-nav="4" onclick="UI.goStep(4)"><i class="fa-solid fa-microphone-lines"></i> 4. Voice Over</li>
+        <li class="nav-item" data-nav="5" onclick="UI.goStep(5)"><i class="fa-solid fa-clapperboard"></i> 5. Render &amp; Edit</li>
+        <li class="nav-item" data-nav="projects" onclick="UI.switchView('projects')"><i class="fa-solid fa-folder-open"></i> My Projects</li>
+        <li class="nav-item" data-nav="history" onclick="UI.switchView('history')"><i class="fa-solid fa-clock-rotate-left"></i> History</li>
+        <li class="nav-item" data-nav="settings" onclick="UI.switchView('settings')"><i class="fa-solid fa-key"></i> API Settings</li>
+      </ul>
+    </div>
+    <div class="promo-box">
+      <i class="fa-solid fa-crown"></i>
+      <b>One Click Recap</b>
+      <small>Full Dub &bull; Auto Sync</small>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" onclick="UI.toggleSidebar(false)"></div>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <div class="topbar">
+      <button type="button" class="menu-btn" onclick="UI.toggleSidebar()" aria-label="Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="top-pills">
+        <select class="pill-sel" id="uiLang" aria-label="UI Language">
+          <option value="Myanmar">🌐 Myanmar</option>
+          <option value="English">🌐 English</option>
+        </select>
+        <button type="button" class="pill-btn" onclick="UI.switchView('projects')"><i class="fa-solid fa-folder"></i> Projects</button>
+        <button type="button" class="pill-btn" onclick="UI.switchView('settings')"><i class="fa-solid fa-key"></i> API Keys</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: STUDIO (5 STEPS) ==================== -->
+    <section id="view-studio">
+      <header class="hero">
+        <h1>Movie <span>Recap</span> Tool</h1>
+        <p>One Click &bull; Auto Recap &bull; Full Dub &mdash; သင့်ဗီဒီယိုကို မြန်မာ Recap ဗီဒီယိုအဖြစ် ဖန်တီးပါ</p>
+      </header>
+
+      <!-- 5-Step Glowing Horizontal Stepper -->
+      <div class="stepper" id="stepper">
+        <div class="snode active" data-s="1" tabindex="0" onclick="UI.goStep(1)">
+          <div class="scirc"><i class="fa-solid fa-film"></i></div>
+          <b>Video Import</b>
+          <small id="smeta-1">No media</small>
+          <span class="st-pill" id="sst-1">Active</span>
+        </div>
+        <div class="snode" data-s="2" tabindex="0" onclick="UI.goStep(2)">
+          <div class="scirc"><i class="fa-solid fa-file-lines"></i></div>
+          <b>Transcription</b>
+          <small id="smeta-2">AssemblyAI / Groq / Gladia</small>
+          <span class="st-pill" id="sst-2">Pending</span>
+        </div>
+        <div class="snode" data-s="3" tabindex="0" onclick="UI.goStep(3)">
+          <div class="scirc"><i class="fa-solid fa-language"></i></div>
+          <b>Translation</b>
+          <small id="smeta-3">Gemini AI</small>
+          <span class="st-pill" id="sst-3">Pending</span>
+        </div>
+        <div class="snode" data-s="4" tabindex="0" onclick="UI.goStep(4)">
+          <div class="scirc"><i class="fa-solid fa-microphone"></i></div>
+          <b>Voice Over</b>
+          <small id="smeta-4">Edge / Gemini / Nara</small>
+          <span class="st-pill" id="sst-4">Pending</span>
+        </div>
+        <div class="snode" data-s="5" tabindex="0" onclick="UI.goStep(5)">
+          <div class="scirc"><i class="fa-solid fa-flag-checkered"></i></div>
+          <b>Render</b>
+          <small id="smeta-5">MP4 / WebCodecs</small>
+          <span class="st-pill" id="sst-5">Pending</span>
+        </div>
+      </div>
+
+      <!-- STEP 1: VIDEO IMPORT & TIMELINE -->
+      <div class="glass-card step-sec" id="step-1">
+        <div class="card-hd">
+          <div class="card-hd-l">
+            <div class="card-ic">🎬</div>
+            <div>
+              <h3>Step 1 &bull; Video Import</h3>
+              <p>Upload video (MP4, MKV, AVI, MOV) or paste direct media URL</p>
+            </div>
+          </div>
+          <span class="st-pill" id="badge-1">Active</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('videoFile').click()">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <b>Drag &amp; Drop Your Video Here</b>
+            <p style="font-size:12px;color:var(--mute);margin:6px 0 12px;">Supports MP4, MKV, AVI, MOV, MP3, WAV</p>
+            <span class="btn btn-sm"><i class="fa-solid fa-folder-open"></i> Choose File</span>
+            <input type="file" id="videoFile" accept="video/*,audio/*,.mkv,.avi,.mov,.mp4" hidden />
+          </div>
+          <div class="url-box">
+            <b>Or Paste Video Link</b>
+            <input type="url" id="videoUrl" class="in" placeholder="https://example.com/movie-clip.mp4" />
+            <button type="button" class="btn btn-green" id="btnAddUrl"><i class="fa-solid fa-link"></i> Add Link</button>
+          </div>
+        </div>
+
+        <div class="chips" id="mediaChips"><span>ဗီဒီယို မရွေးရသေးပါ</span></div>
+
+        <!-- VN-Style Trim Timeline -->
+        <div class="ed-box" id="edBox" hidden>
+          <div class="ed-stage"><video id="edVideo" playsinline controls></video></div>
+          <div class="ed-bar">
+            <button type="button" class="ed-ic" id="edPlay" aria-label="Play / Pause"><i class="fa-solid fa-play"></i></button>
+            <b id="edTime" style="font-size:12.5px;">0:00.0 / 0:00</b>
+            <span style="flex:1"></span>
+            <button type="button" class="ed-ic" id="edUndo" title="Undo" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="ed-ic" id="edRedo" title="Redo" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+          </div>
+          <div class="ed-tl" id="edTl">
+            <div class="ed-track" id="edTrack">
+              <div class="ed-rule" id="edRule"></div>
+              <div class="ed-tiles" id="edTiles"></div>
+              <div class="ed-clips" id="edClips"></div>
+            </div>
+            <div class="ed-ph"></div>
+          </div>
+          <div class="ed-tools">
+            <button type="button" class="ed-tb" id="edSplit"><i class="fa-solid fa-scissors"></i><span>Split</span></button>
+            <button type="button" class="ed-tb" id="edDel"><i class="fa-regular fa-trash-can"></i><span>Delete</span></button>
+            <button type="button" class="ed-tb" id="edVolBtn"><i class="fa-solid fa-volume-high"></i><span>Volume</span></button>
+            <button type="button" class="ed-tb" id="edZoomOut"><i class="fa-solid fa-magnifying-glass-minus"></i><span>Zoom -</span></button>
+            <button type="button" class="ed-tb" id="edZoomIn"><i class="fa-solid fa-magnifying-glass-plus"></i><span>Zoom +</span></button>
+          </div>
+          <div id="edVolBox" class="sub-card" hidden>
+            <label class="field">
+              <span>Clip Volume: <b id="edClipVolVal">100%</b></span>
+              <input type="range" id="edClipVol" min="0" max="200" step="5" value="100" />
+            </label>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-green btn-next" onclick="UI.goStep(2)">Next &bull; Transcription <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <!-- STEP 2: PRO TRANSCRIPTION STUDIO -->
+      <div class="glass-card step-sec" id="step-2" hidden>
+        <div class="card-hd">
+          <div class="card-hd-l">
+            <div class="card-ic" style="border-color:var(--green);background:rgba(0,255,136,0.12);">📝</div>
+            <div>
+              <h3>Step 2 &bull; Transcription Studio</h3>
+              <p>Extract Speech &bull; Timecoded SRT Cues &bull; Auto Sync</p>
+            </div>
+          </div>
+          <div class="row" style="margin:0;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('srtImportFile').click()">
+              <i class="fa-solid fa-file-import"></i> Import .SRT
+            </button>
+            <input type="file" id="srtImportFile" accept=".srt,.vtt,.txt" hidden />
+          </div>
+        </div>
+
+        <div class="engine-grid" id="txEngineGrid">
+          <div class="ecard on" data-eng="auto"><b>⚡ Auto Pool</b><small>Groq + AssemblyAI + Gladia</small></div>
+          <div class="ecard" data-eng="groq"><b>🚀 Groq Whisper</b><small>Whisper Large-v3-Turbo</small></div>
+          <div class="ecard" data-eng="assemblyai"><b>🎯 AssemblyAI</b><small>Universal-2 + Diarization</small></div>
+          <div class="ecard" data-eng="gladia"><b>🎧 Gladia</b><small>Solaria V2 + Direct SRT</small></div>
+        </div>
+
+        <div class="grid-auto">
+          <label class="field"><span>Source Language</span>
+            <select id="txLang" class="in">
+              <option value="auto">Auto Detect</option>
+              <option value="en">English (en)</option>
+              <option value="zh">Chinese (zh)</option>
+              <option value="ko">Korean (ko)</option>
+              <option value="ja">Japanese (ja)</option>
+              <option value="th">Thai (th)</option>
+              <option value="my">Burmese (my)</option>
+            </select>
+          </label>
+          <label class="field"><span>Chunk Size (sec)</span><input id="txChunk" class="in" type="number" value="60" min="15" max="300" /></label>
+          <label class="field"><span>Workers</span><input id="txWorkers" class="in" type="number" value="3" min="1" max="8" /></label>
+          <label class="field"><span>Timeout (sec)</span><input id="txTimeout" class="in" type="number" value="120" min="15" /></label>
+          <label class="field"><span>Max Retries</span><input id="txRetries" class="in" type="number" value="2" min="0" max="5" /></label>
+          <label class="field"><span>Cue Max Length</span><input id="txCueLen" class="in" type="number" value="36" min="5" max="200" /></label>
+        </div>
+
+        <div class="tiles" id="txCuePresets">
+          <div class="tile" data-v="14">တို (14)</div>
+          <div class="tile" data-v="24">အလယ် (24)</div>
+          <div class="tile on" data-v="36">ရှည် (36)</div>
+          <div class="tile" data-v="50">အရှည်ဆုံး (50)</div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-green" id="btnTranscribe"><i class="fa-solid fa-microphone"></i> စာထုတ်မည် (Transcribe)</button>
+          <button type="button" class="btn btn-danger" id="btnTxStop" hidden><i class="fa-solid fa-stop"></i> Stop</button>
+          <button type="button" class="btn btn-soft" id="btnTxCheck"><i class="fa-solid fa-check-double"></i> Check Complete</button>
+          <button type="button" class="btn btn-soft" id="btnTxRetry"><i class="fa-solid fa-rotate-right"></i> Retry Missing</button>
+          <button type="button" class="btn btn-soft" id="btnTxDl"><i class="fa-solid fa-download"></i> .SRT</button>
+          <button type="button" class="btn btn-soft" id="btnTxCopy"><i class="fa-solid fa-copy"></i> Copy SRT</button>
+        </div>
+
+        <div id="txReport" class="sub-card" hidden></div>
+
+        <div class="filter-bar">
+          <input type="search" id="seg2Search" class="in" placeholder="🔍 Step 2 စာသား ရှာရန်..." />
+          <div class="seg-tabs" style="margin-bottom:0;">
+            <button type="button" class="on" data-s2tab="cues" onclick="UI.switchSrtView('cues', this)">Visual Cues</button>
+            <button type="button" data-s2tab="raw" onclick="UI.switchSrtView('raw', this)">Raw SRT</button>
+          </div>
+          <span id="seg2Stat" style="font-size:12px;color:var(--mute);width:100%;">Segments: 0</span>
+        </div>
+
+        <div id="segs2List" class="seg-list"></div>
+        <textarea id="srtRawBox" class="in" rows="8" hidden placeholder="1&#10;00:00:01,000 --> 00:00:04,500&#10;Subtitle text..."></textarea>
+
+        <button type="button" class="btn btn-green btn-next" onclick="UI.goStep(3)">Next &bull; Translation <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <!-- STEP 3: GEMINI TRANSLATION & RETELL STUDIO -->
+      <div class="glass-card step-sec" id="step-3" hidden>
+        <div class="card-hd">
+          <div class="card-hd-l">
+            <div class="card-ic" style="border-color:var(--purple);background:rgba(180,76,255,0.14);">🌐</div>
+            <div>
+              <h3>Step 3 &bull; Translation (Gemini AI)</h3>
+              <p>Auto &amp; Manual (15 Recap Prompts) &bull; Role &amp; 8-Cast Split</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-auto">
+          <label class="field"><span>Target Language</span>
+            <select id="tlTarget" class="in">
+              <option value="Myanmar (Burmese)">Myanmar (Burmese)</option>
+              <option value="English">English</option>
+              <option value="Thai">Thai</option>
+            </select>
+          </label>
+          <label class="field"><span>Gemini Model</span>
+            <select id="tlModel" class="in">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Stable)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Fast)</option>
+            </select>
+          </label>
+          <label class="field"><span>Chunk Size</span><input id="tlChunk" class="in" type="number" placeholder="Auto" min="5" /></label>
+          <label class="field"><span>Workers</span><input id="tlWorkers" class="in" type="number" value="3" min="1" max="8" /></label>
+          <label class="field"><span>Timeout (s)</span><input id="tlTimeout" class="in" type="number" value="60" min="10" /></label>
+          <label class="field"><span>Max Retries</span><input id="tlRetries" class="in" type="number" value="3" min="0" max="6" /></label>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <div class="seg-tabs" id="tlModeTabs" style="margin:0;">
+            <button type="button" class="on" data-m="auto" onclick="UI.setTlMode('auto')">✨ Auto Mode</button>
+            <button type="button" data-m="manual" onclick="UI.setTlMode('manual')">🛠️ Manual Import</button>
+          </div>
+          <label class="sw-row" style="gap:8px;font-size:13px;">
+            <span>Proofread</span>
+            <span class="sw"><input type="checkbox" id="tlProofread" /><i></i></span>
+          </label>
+        </div>
+
+        <div class="sub-card">
+          <span class="lbl">Prompt Style (Auto ရော Manual မှာပါ သုံးနိုင်သည်)</span>
+          <div class="tiles" id="promptStyleTiles">
+            <div class="tile on" data-style="translate">Translate</div>
+            <div class="tile" data-style="retell">Retell</div>
+            <div class="tile" data-style="short">Short Recap</div>
+            <div class="tile" data-style="dialogue">Dialogue</div>
+            <div class="tile" data-style="casual">Casual</div>
+            <div class="tile" data-style="detailed">Detailed</div>
+            <div class="tile" data-style="fast">Fast-Paced</div>
+            <div class="tile" data-style="cinematic">Cinematic</div>
+            <div class="tile" data-style="emotional">Emotional</div>
+            <div class="tile" data-style="dramatic">Dramatic</div>
+            <div class="tile" data-style="comedy">Comedy</div>
+            <div class="tile" data-style="literal">Literal</div>
+            <div class="tile" data-style="explainer">Explainer</div>
+            <div class="tile" data-style="hybrid">Hybrid</div>
+            <div class="tile" data-style="custom">Custom</div>
+          </div>
+          <textarea id="tlCustomPrompt" class="in" rows="2" hidden placeholder="Custom prompt အတွက် ကိုယ့်ညွှန်ကြားချက် ရေးပါ..."></textarea>
+        </div>
+
+        <div id="tlAutoBox">
+          <div class="row">
+            <button type="button" class="btn btn-green" id="btnTranslate"><i class="fa-solid fa-sparkles"></i> ဘာသာပြန်မည်</button>
+            <button type="button" class="btn btn-danger" id="btnTlStop" hidden><i class="fa-solid fa-stop"></i> Stop</button>
+          </div>
+        </div>
+
+        <div id="tlManualBox" class="sub-card" hidden>
+          <div class="row">
+            <select id="tlPart" class="in" style="width:auto;"></select>
+            <button type="button" class="btn btn-soft" id="btnCopyPrompt"><i class="fa-solid fa-copy"></i> Copy Prompt + Lines</button>
+          </div>
+          <textarea id="tlPasteJson" class="in" rows="4" placeholder='External AI (Gemini / ChatGPT / Claude) က ပြန်လာတဲ့ JSON [{"id":1,"text":"..."}] ကို ဒီမှာ Paste လုပ်ပါ...'></textarea>
+          <div class="row">
+            <button type="button" class="btn btn-green" id="btnImportJson"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-soft btn-sm" id="btnTlStrip">။ ၊ ! ? ဖယ်ရန်</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnTlSpeed">Reading Speed Fix</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnTlRetry">Retry Missing</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnTlDl">Download .my.srt</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnTlCopy">Copy SRT</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-card">
+            <b>♂ / ♀ အသံ ခွဲရန် (Narrator / Male / Female)</b>
+            <p style="font-size:12px;color:var(--mute);margin:4px 0 10px;" id="roleSummary">Narrator 0 · ♂ 0 · ♀ 0</p>
+            <div class="row">
+              <button type="button" class="btn btn-soft btn-sm" id="btnRoleAi">AI နဲ့ ခွဲမယ်</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnRoleCopy">Prompt Copy</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnRoleClear">Reset</button>
+            </div>
+          </div>
+          <div class="sub-card">
+            <b>🎭 ဇာတ်ကောင် ၈ မျိုး ခွဲရန် (NM..CF)</b>
+            <p style="font-size:12px;color:var(--mute);margin:4px 0 10px;" id="castSummary">Narrator / Adult / Child / Character</p>
+            <div class="row">
+              <button type="button" class="btn btn-soft btn-sm" id="btnCastAi">AI ၈ မျိုး ခွဲမယ်</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnCastCopy">Prompt Copy</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnCastClear">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="seg3Search" class="in" placeholder="🔍 Step 3 မူရင်း / ဘာသာပြန် ရှာရန်..." />
+          <button type="button" class="fchip on" data-f3="all">All</button>
+          <button type="button" class="fchip" data-f3="un">Untranslated</button>
+          <button type="button" class="fchip" data-f3="m">♂ Male</button>
+          <button type="button" class="fchip" data-f3="f">♀ Female</button>
+          <span id="seg3Stat" style="font-size:12px;color:var(--mute);width:100%;">Total: 0</span>
+        </div>
+
+        <div id="segs3List" class="seg-list"></div>
+
+        <button type="button" class="btn btn-green btn-next" onclick="UI.goStep(4)">Next &bull; Voice Over <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <!-- STEP 4: VOICE OVER & TIMING STUDIO -->
+      <div class="glass-card step-sec" id="step-4" hidden>
+        <div class="card-hd">
+          <div class="card-hd-l">
+            <div class="card-ic" style="border-color:var(--orange);background:rgba(255,153,0,0.14);">🎙️</div>
+            <div>
+              <h3>Step 4 &bull; Voice Over Studio</h3>
+              <p>Edge Thiha/Nilar &bull; Gemini Voices &bull; Nara &bull; WSOLA Keep Length</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <div class="sw-row">
+            <div>
+              <b>မူရင်း video အရှည်အတိုင်း ထုတ်မယ်</b>
+              <p style="font-size:12px;color:var(--mute);">10 မိနစ် video → 10 မိနစ် ပြန်ထွက်မယ် (WSOLA Time-Stretch)</p>
+            </div>
+            <label class="sw"><input type="checkbox" id="keepLenOn" /><i></i></label>
+          </div>
+          <div id="keepLenOpts" hidden style="margin-top:12px;">
+            <div class="grid-3">
+              <label class="field"><span>Speech Removal Mode</span>
+                <select id="keepMode" class="in">
+                  <option value="mute">Mute Speech</option>
+                  <option value="cut">BGM ချန်ကြည့် (Stereo Cut)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Background Vol: <b id="kBgVal">100%</b></span>
+                <input id="keepBgVol" type="range" min="0" max="150" step="5" value="100" />
+              </label>
+              <label class="field"><span>Max WSOLA Speed</span>
+                <select id="keepMaxSpd" class="in">
+                  <option value="1.3">1.3x</option>
+                  <option value="1.5" selected>1.5x</option>
+                  <option value="1.75">1.75x</option>
+                  <option value="2">2.0x</option>
+                </select>
+              </label>
+            </div>
+            <div class="sw-row" style="margin-top:8px;">
+              <div>
+                <b>⚡ SMART SPEED RECAP</b>
+                <p style="font-size:12px;color:var(--mute);">စကားမပြောတဲ့ အပိုင်းကို အမြန်ကျော်မယ်</p>
+              </div>
+              <label class="sw"><input type="checkbox" id="smartSpeedOn" /><i></i></label>
+            </div>
+            <div id="smartOpts" class="grid-2" hidden style="margin-top:10px;">
+              <label class="field"><span>Silent Speed (x)</span><input id="smartSpd" class="in" type="number" value="2.0" step="0.1" min="1.1" max="3" /></label>
+              <label class="field"><span>Min Silent Gap (s)</span><input id="smartMin" class="in" type="number" value="1.0" step="0.5" min="0" /></label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="vp-card" id="vpCard" onclick="UI.openVoiceSheet()">
+          <span class="vp-ic"><i class="fa-solid fa-microphone"></i></span>
+          <span class="vp-tx">
+            <b id="vpLabel">သီဟ (Thiha)</b>
+            <small id="vpSub">ယောက်ျား · Edge · Speed 1.0x · Pitch +0Hz</small>
+          </span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+
+        <div class="grid-auto">
+          <label class="field"><span>Voice Engine / ID</span>
+            <select id="voVoice" class="in">
+              <option value="edge:my-MM-ThihaNeural">♂ သီဟ (Edge ThihaNeural)</option>
+              <option value="edge:my-MM-NilarNeural">♀ နီလာ (Edge NilarNeural)</option>
+              <option value="Puck">♂ ပတ်ခ် (Gemini Puck)</option>
+              <option value="Kore">♀ ကိုရီ (Gemini Kore)</option>
+              <option value="system">🖥️ Browser / Device TTS</option>
+            </select>
+          </label>
+          <label class="field"><span>Speed: <b id="voSpdVal">1.0x</b></span><input id="voSpeed" type="range" min="0.5" max="2" step="0.1" value="1.0" /></label>
+          <label class="field"><span>Pitch (Hz): <b id="voPitchVal">0Hz</b></span><input id="voPitch" type="range" min="-30" max="30" step="1" value="0" /></label>
+          <label class="field"><span>Pause (s)</span>
+            <select id="voPause" class="in">
+              <option value="0.18">0.18s (Normal)</option>
+              <option value="0.30">0.30s (Long)</option>
+              <option value="0.02">0.02s (Tight)</option>
+            </select>
+          </label>
+          <label class="field"><span>Workers</span><input id="voWorkers" class="in" type="number" value="3" min="1" max="8" /></label>
+          <label class="field"><span>Chunk (Chars)</span><input id="voChunk" class="in" type="number" placeholder="Auto" min="30" /></label>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-green" id="btnVoice"><i class="fa-solid fa-play"></i> အသံထုတ်မည်</button>
+          <button type="button" class="btn btn-danger" id="btnVoStop" hidden><i class="fa-solid fa-stop"></i> Stop</button>
+          <button type="button" class="btn btn-soft" id="btnVoDlWav" hidden><i class="fa-solid fa-download"></i> WAV</button>
+        </div>
+
+        <div id="voPlayerBox" class="sub-card" hidden>
+          <audio id="voAudio" controls style="width:100%;"></audio>
+          <p id="voDoneText" style="font-size:12.5px;color:var(--green);margin-top:6px;"></p>
+        </div>
+
+        <button type="button" class="btn btn-green btn-next" onclick="UI.goStep(5)">Next &bull; Render &amp; Export <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <!-- STEP 5: RENDER STUDIO & SRT EDIT -->
+      <div class="glass-card step-sec" id="step-5" hidden>
+        <div class="card-hd">
+          <div class="card-hd-l">
+            <div class="card-ic" style="border-color:var(--green);background:rgba(16,185,129,0.14);">🏁</div>
+            <div>
+              <h3>Step 5 &bull; Render &amp; Export Studio</h3>
+              <p>Live Canvas Preview &bull; Burn-in Subtitles &bull; MP4 / WebCodecs</p>
+            </div>
+          </div>
+          <div class="seg-tabs" style="margin:0;">
+            <button type="button" class="on" data-r5="render" onclick="UI.setR5Tab('render', this)">Render</button>
+            <button type="button" data-r5="srtedit" onclick="UI.setR5Tab('srtedit', this)">SRT Edit</button>
+          </div>
+        </div>
+
+        <div class="rs-dock">
+          <div class="prev-box">
+            <canvas id="renderCanvas" width="640" height="360"></canvas>
+            <div class="prev-ctrl">
+              <button type="button" class="ed-ic" id="btnPrevPlay" aria-label="Play Preview"><i class="fa-solid fa-play"></i></button>
+              <input type="range" id="prevSeek" min="0" max="1000" value="0" />
+              <span id="prevTime" style="font-size:12px;color:var(--mute);">0:00 / 0:00</span>
+              <button type="button" class="ed-ic" id="btnFs" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="r5RenderPanel">
+          <div class="icon-tabs" id="renderTabs">
+            <div class="itab on" data-rt="ratio"><i class="fa-solid fa-crop-simple"></i>RATIO</div>
+            <div class="itab" data-rt="size"><i class="fa-solid fa-image"></i>SIZE</div>
+            <div class="itab" data-rt="quality"><i class="fa-solid fa-gauge-high"></i>QUALITY</div>
+            <div class="itab" data-rt="fill"><i class="fa-solid fa-border-all"></i>FILL</div>
+            <div class="itab" data-rt="fairuse"><i class="fa-solid fa-expand"></i>FAIR USE</div>
+            <div class="itab" data-rt="look"><i class="fa-solid fa-wand-magic-sparkles"></i>LOOK</div>
+            <div class="itab" data-rt="overlay"><i class="fa-solid fa-layer-group"></i>OVERLAY</div>
+            <div class="itab" data-rt="sub"><i class="fa-solid fa-closed-captioning"></i>SUBTITLE</div>
+            <div class="itab" data-rt="music"><i class="fa-solid fa-music"></i>MUSIC</div>
+            <div class="itab" data-rt="extras"><i class="fa-solid fa-sliders"></i>EXTRAS</div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-ratio">
+            <span class="lbl">OUTPUT RATIO</span>
+            <div class="tiles" data-setting="ratio">
+              <div class="tile on" data-v="16:9">16:9</div>
+              <div class="tile" data-v="9:16">9:16</div>
+              <div class="tile" data-v="1:1">1:1</div>
+              <div class="tile" data-v="4:5">4:5</div>
+              <div class="tile" data-v="orig">Original</div>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-size" hidden>
+            <span class="lbl">RESOLUTION</span>
+            <div class="tiles" data-setting="size">
+              <div class="tile" data-v="480">480p</div>
+              <div class="tile on" data-v="720">720p</div>
+              <div class="tile" data-v="1080">1080p</div>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-quality" hidden>
+            <span class="lbl">BITRATE QUALITY</span>
+            <div class="tiles" data-setting="quality">
+              <div class="tile" data-v="small">Small</div>
+              <div class="tile on" data-v="balanced">Balanced</div>
+              <div class="tile" data-v="high">High</div>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-fill" hidden>
+            <span class="lbl">BACKGROUND FILL</span>
+            <div class="tiles" data-setting="fill">
+              <div class="tile on" data-v="blur">Blur</div>
+              <div class="tile" data-v="black">Black</div>
+              <div class="tile" data-v="crop">Crop</div>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-fairuse" hidden>
+            <div class="sw-row"><span>Horizontal Mirror</span><label class="sw"><input type="checkbox" id="fuMirror" /><i></i></label></div>
+            <div class="sw-row" style="margin-top:8px;"><span>Random Zoom Motion</span><label class="sw"><input type="checkbox" id="fuZoom" /><i></i></label></div>
+            <div class="sw-row" style="margin-top:8px;"><span>YouTube Subscribe Pop-up</span><label class="sw"><input type="checkbox" id="fuSubBtn" /><i></i></label></div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-look" hidden>
+            <span class="lbl">COLOR LOOK</span>
+            <div class="tiles" data-setting="look">
+              <div class="tile on" data-v="none">None</div>
+              <div class="tile" data-v="vivid">Vivid</div>
+              <div class="tile" data-v="warm">Warm</div>
+              <div class="tile" data-v="cool">Cool</div>
+              <div class="tile" data-v="moody">Moody</div>
+              <div class="tile" data-v="bw">B&amp;W</div>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-overlay" hidden>
+            <div class="row">
+              <input id="ovTextIn" class="in" style="flex:1;" placeholder="Overlay Text / Channel Name..." />
+              <button type="button" class="btn btn-soft btn-sm" id="btnAddOverlay">+ Text</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnAddBlur">+ Blur Box</button>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-sub" hidden>
+            <div class="grid-3">
+              <label class="field"><span>Subtitles</span><select id="subEnable" class="in"><option value="1">On</option><option value="0">Off</option></select></label>
+              <label class="field"><span>Size (%)</span><input id="subSize" class="in" type="number" value="100" min="60" max="160" /></label>
+              <label class="field"><span>Position Y (%)</span><input id="subPosY" class="in" type="number" value="90" min="10" max="98" /></label>
+            </div>
+          </div>
+
+          <div class="sub-card" id="rtPanel-music" hidden>
+            <label class="field"><span>Background Music (MP3 / WAV)</span><input id="bgmFile" class="in" type="file" accept="audio/*" /></label>
+            <label class="field"><span>Music Volume</span><input id="bgmVol" type="range" min="0" max="0.6" step="0.05" value="0.15" /></label>
+          </div>
+
+          <div class="sub-card" id="rtPanel-extras" hidden>
+            <label class="field"><span>Original Video Master Volume</span><input id="origVol" type="range" min="0" max="1" step="0.05" value="0" /></label>
+            <label class="field"><span>Watermark Text</span><input id="wmText" class="in" placeholder="Channel Watermark..." /></label>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-green" style="flex:1;" id="btnRender"><i class="fa-solid fa-play"></i> Start Render</button>
+            <button type="button" class="btn btn-danger" id="btnRenderStop" disabled><i class="fa-solid fa-stop"></i> Stop</button>
+          </div>
+          <button type="button" class="btn" style="width:100%;margin-top:8px;" id="btnFastRender"><i class="fa-solid fa-bolt"></i> Fast Render (WebCodecs MP4)</button>
+          <div id="renderOut" style="margin-top:14px;"></div>
+        </div>
+
+        <div id="r5SrtEditPanel" class="sub-card" hidden>
+          <p style="font-size:13px;color:var(--mute);margin-bottom:8px;">Subtitle Timestamps &amp; Sync Editor</p>
+          <div id="srtEditList" class="seg-list"></div>
+        </div>
+      </div>
+
+      <!-- Feature Highlights & Console -->
+      <div class="feat-strip">
+        <div class="feat-pill"><i class="fa-solid fa-bolt"></i> Fast Processing</div>
+        <div class="feat-pill"><i class="fa-solid fa-shield-halved"></i> High Quality</div>
+        <div class="feat-pill"><i class="fa-solid fa-globe"></i> Multi Language</div>
+        <div class="feat-pill"><i class="fa-solid fa-headphones"></i> Easy to Use</div>
+      </div>
+
+      <div class="log-box" id="appLog">🎬 Movie Recap Tool Ready — Step 1 မှ စတင်ပါ။</div>
+    </section>
+
+    <!-- ==================== VIEW: MY PROJECTS ==================== -->
+    <section id="view-projects" class="glass-card" hidden>
+      <div class="card-hd">
+        <div class="card-hd-l">
+          <div class="card-ic">📁</div>
+          <div><h3>My Projects</h3><p>Saved Movie Recap projects (IndexedDB &amp; JSON Backup)</p></div>
+        </div>
+        <div class="row" style="margin:0;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="UI.switchView('studio')"><i class="fa-solid fa-arrow-left"></i> Studio</button>
+          <button type="button" class="btn btn-green btn-sm" id="btnSaveProject"><i class="fa-solid fa-floppy-disk"></i> Save Current</button>
+        </div>
+      </div>
+      <div id="projectsList" class="seg-list"><p style="color:var(--mute);font-size:13px;">No saved projects yet.</p></div>
+    </section>
+
+    <!-- ==================== VIEW: HISTORY ==================== -->
+    <section id="view-history" class="glass-card" hidden>
+      <div class="card-hd">
+        <div class="card-hd-l">
+          <div class="card-ic">🕒</div>
+          <div><h3>Activity History</h3><p>Recent transcriptions, translations &amp; exports</p></div>
+        </div>
+        <div class="row" style="margin:0;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="UI.switchView('studio')"><i class="fa-solid fa-arrow-left"></i> Studio</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnClearHistory">Clear</button>
+        </div>
+      </div>
+      <div id="historyList" class="seg-list"><p style="color:var(--mute);font-size:13px;">No recent activity.</p></div>
+    </section>
+
+    <!-- ==================== VIEW: SETTINGS (API KEYS) ==================== -->
+    <section id="view-settings" class="glass-card" hidden>
+      <div class="card-hd">
+        <div class="card-hd-l">
+          <div class="card-ic">⚙️</div>
+          <div><h3>API Keys &amp; Engine Settings</h3><p>Saved locally on your device (comma or newline separated for multi-key rotation)</p></div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="UI.switchView('studio')"><i class="fa-solid fa-arrow-left"></i> Studio</button>
+      </div>
+      <div class="grid-2">
+        <label class="field"><span>Groq API Key(s) (Whisper)</span><textarea id="keyGroq" class="in" rows="2" placeholder="gsk_..."></textarea></label>
+        <label class="field"><span>AssemblyAI API Key(s)</span><textarea id="keyAssembly" class="in" rows="2" placeholder="AssemblyAI Key"></textarea></label>
+        <label class="field"><span>Gladia API Key(s)</span><textarea id="keyGladia" class="in" rows="2" placeholder="Gladia Key"></textarea></label>
+        <label class="field"><span>Gemini API Key(s) (Translation &amp; TTS)</span><textarea id="keyGemini" class="in" rows="2" placeholder="AIza..."></textarea></label>
+      </div>
+      <label class="field"><span>Edge TTS Worker URL (Cloudflare Worker for Thiha / Nilar)</span><input id="keyEdgeUrl" class="in" type="url" placeholder="https://edge-tts.yourname.workers.dev" /></label>
+      <div class="row">
+        <button type="button" class="btn btn-green" onclick="UI.saveKeys()"><i class="fa-solid fa-floppy-disk"></i> Save API Keys</button>
+        <button type="button" class="btn btn-soft" onclick="UI.clearKeys()">Clear All</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Voice Picker Bottom Sheet -->
+<div class="sheet" id="vpSheet" hidden onclick="if(event.target===this)UI.closeVoiceSheet()">
+  <div class="sheet-box"></div>
+</div>
+
+<!-- Global Floating Progress Card & Toast -->
+<div class="pg-card" id="globalPg" hidden>
+  <div style="display:flex;justify-content:space-between;font-size:13px;"><b id="pgLabel">Working...</b><span id="pgPct">0%</span></div>
+  <div class="pg-bar"><i id="pgBar"></i></div>
+  <small id="pgDetail" style="color:var(--mute);font-size:12px;"></small>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Core Modular Scripts (Order Matters) -->
+<script src="storage.js"></script>
+<script src="ui.js"></script>
+<script src="history.js"></script>
+<script src="nara.js"></script>
+<script src="recap-studio.js"></script>
+<script src="tts-voice-picker.js"></script>
+
+<!-- Service Worker Registration -->
+<script>
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "id": "./",
+  "name": "Movie Recap Tool — Auto Recap & Full Dub",
+  "short_name": "Movie Recap",
+  "description": "All-in-One Movie Recap Studio with AI Transcription, Burmese Translation, Voice Over & MP4 Render.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "lang": "my",
+  "dir": "ltr",
+  "categories": ["multimedia", "entertainment", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Video Recap",
+      "short_name": "New Recap",
+      "description": "Import a new movie or clip",
+      "url": "./index.html#step-1",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "My Projects",
+      "short_name": "Projects",
+      "description": "Open saved Movie Recap projects",
+      "url": "./index.html#projects",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
