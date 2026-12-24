@@ -1910,22 +1910,37 @@
     if (arr.length !== n) throw new Error('စာကြောင်းရေ မကိုက်ပါ — ပါလာတာ ' + arr.length + ' ခု၊ လိုတာ ' + n + ' ခု');
     return arr.map(one);
   }
+  // Request settings for the AI split. Low thinking (Gemini 3) and an exact array length keep the answer short and quick.
+  // Temperature stays at the default (Google advises that for Gemini 3, low values can make it loop). HTTP 400 -> plain settings.
+  function splitConfig(model, n, cast, strict) {
+    const items = { type: 'STRING' }, cfg = { responseMimeType: 'application/json', responseSchema: { type: 'ARRAY', items } };
+    if (strict) {
+      items.enum = cast ? ['NM', 'NF', 'AM', 'AF', 'KM', 'KF', 'CM', 'CF'] : ['N', 'M', 'F'];
+      cfg.responseSchema.minItems = cfg.responseSchema.maxItems = n;
+      if (/^gemini-3/.test(model)) cfg.thinkingConfig = { thinkingLevel: 'low' };
+    }
+    return cfg;
+  }
   async function askRoles(prompt, n, parser) { // same Gemini key / model rotation as the translation
-    let cred = nextTransCredential(), lastErr;
-  const pn = $('#rsPgN'), base = pn ? pn.textContent : '', t0 = Date.now(); // show the waiting time, so it never looks frozen
+    let cred = nextTransCredential(), lastErr, strict = true;
+  const pn = $('#rsPgD'), base = pn ? pn.textContent : '', t0 = Date.now(); // show the waiting time, so it never looks frozen
   const tick = setInterval(() => { if (pn) pn.textContent = base + ' · AI ကို စောင့်နေသည် ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 1000);
   try {
-  for (let a = 0; a < 3; a++) {
+  for (let a = 0; a < 6; a++) {
+    // same key health rules as the translation: stop if out of quota, wait for resting keys, skip bad ones
+    if (geminiQuotaGone()) throw makeGeminiQuotaError();
+    await waitForHealthyKey(() => false, msg => log('⚠ ' + msg));
+    if (!cred || !isKeyHealthy(cred.key)) cred = nextTransCredential();
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
       try {
         const res = await fetch(`https://vpn2-pro.herher650.workers.dev/?https://generativelanguage.googleapis.com/v1beta/models/${cred.model}:generateContent?key=${cred.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'ARRAY', items: { type: 'STRING' } }, temperature: 0.2 } }) });
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: splitConfig(cred.model, n, !!parser, strict)}) });
         clearTimeout(timer);
-        if (!res.ok) { if ([400, 401, 403, 404, 429].includes(res.status)) { cred = advanceTransCredential() || cred; lastErr = new Error('HTTP ' + res.status); log('⚠ AI ခွဲခြင်း ' + (a + 1) + '/3 — HTTP ' + res.status + '၊ ထပ်ကြိုးစားနေသည်'); await sleep(retryBackoffMs(a)); continue; } throw new Error('HTTP ' + res.status); }
+        if (!res.ok) { if (res.status === 400) strict = false; if ([400, 401, 403, 404, 429].includes(res.status)) { cred = advanceTransCredential() || cred; lastErr = new Error('HTTP ' + res.status); log('⚠ AI ခွဲခြင်း ' + (a + 1) + '/6 — HTTP ' + res.status + ' (' + cred.model + ')၊ ထပ်ကြိုးစားနေသည်'); await sleep(retryBackoffMs(a)); continue; } throw new Error('HTTP ' + res.status); }
         const data = await res.json(), raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
         if (!raw) throw new Error('Empty response from model');
         return (parser || parseRoles)(raw, n);
-      } catch (e) { clearTimeout(timer); lastErr = e && e.name === 'AbortError' ? new Error('Timeout') : e; cred = advanceTransCredential() || cred; log('⚠ AI ခွဲခြင်း ' + (a + 1) + '/3 — ' + lastErr.message); }
+      } catch (e) { clearTimeout(timer); lastErr = e && e.name === 'AbortError' ? new Error('Timeout') : e; log('⚠ AI ခွဲခြင်း ' + (a + 1) + '/6 — ' + lastErr.message + ' (' + cred.model + ')'); cred = advanceTransCredential() || cred; }
       await sleep(retryBackoffMs(a));
     }
     throw lastErr || new Error('ကျား/မ ခွဲမရပါ');
