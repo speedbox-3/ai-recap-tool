@@ -94,7 +94,7 @@
   </div>
   <div id="rsPage" hidden>
     <div class="rs-ph"><div id="rsBack" class="rs-back" tabindex="0"><i class="fa-solid fa-arrow-left"></i></div><b id="rsPT"></b></div>
-    <section class="rs-card holo-glass" data-p="1"><input id="rsFile" class="rs-in" type="file" accept="video/*,audio/*"><div id="rsChips" class="rs-chips"><span>ဗီဒီယို ရွေးပါ (MP4 / MOV / MKV)</span></div><div class="rs-wt"><div><b>Transcription အလိုအလျောက် စမယ်</b></div><label class="rs-sw"><input type="checkbox" id="rsAutoTr" aria-label="Transcription အလိုအလျောက် စမယ်" checked><i></i></label></div>
+    <section class="rs-card holo-glass" data-p="1"><input id="rsFile" class="rs-in" type="file" accept="video/*,audio/*"><div id="rsChips" class="rs-chips"><span>ဗီဒီယို ရွေးပါ (MP4 / MOV / MKV)</span></div>
     <div id="edBox" class="ed" hidden>
       <div class="ed-stage"><video id="edV" playsinline preload="auto"></video></div>
       <div class="ed-bar"><b id="edT" class="ed-time">0:00.0 / 0:00</b><button type="button" id="edPP" class="ed-ic" aria-label="Play / Pause"><i class="fa-solid fa-play"></i></button><button type="button" id="edUn" class="ed-ic" aria-label="Undo"><i class="fa-solid fa-rotate-left"></i></button><button type="button" id="edRe" class="ed-ic" aria-label="Redo"><i class="fa-solid fa-rotate-right"></i></button></div>
@@ -910,7 +910,6 @@
       ST.srcFps = 0; paintChips(); detectSrcFps(f); edLoad();
       mark(1); drawPrev(); prog('Step 1 · ဗီဒီယို ✓', 1, fmtT(ST.dur) + ' · ' + (f.size / 1048576).toFixed(1) + ' MB');
       // the video is ready: go to Step 2 and start Transcription by itself (switch is in the Step 1 card; nothing starts if another job is running or another file was chosen meanwhile)
-      if ($('#rsAutoTr') && $('#rsAutoTr').checked) setTimeout(() => { if (ST.file !== f || !$('#rsTr') || $('#rsTr').disabled) return; go(2); setTimeout(() => { if (ST.file === f && !$('#rsTr').disabled) $('#rsTr').click(); }, 300); }, 600);
     };
   });
 
