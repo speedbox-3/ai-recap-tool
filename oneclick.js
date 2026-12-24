@@ -51,9 +51,9 @@
       flip(voice, v); voiceDirty = true;
     };
     const chips = [
-      ['♂♀ ခွဲရန်', 'ယောက်ျား / မိန်းမ အသံ ခွဲရန်', () => on('#rsRoleOpen'), split('Role', 'Cast')],
+      ['AI ♂♀ ခွဲရန်', 'ယောက်ျား / မိန်းမ အသံ ခွဲရန်', () => on('#rsRoleOpen'), split('Role', 'Cast')],
       ['♂♀ အသံခွဲမယ်', 'ယောက်ျား / မိန်းမ အသံ ခွဲမယ်', () => on('#rsRolesOn'), speak('Role', 'Cast')],
-      ['၈ မျိုး ခွဲရန်', 'ဇာတ်ကောင် ၈ မျိုး ခွဲရန်', () => on('#rsCastOpen'), split('Cast', 'Role')],
+      ['AI ၈ မျိုး ခွဲရန်', 'ဇာတ်ကောင် ၈ မျိုး ခွဲရန်', () => on('#rsCastOpen'), split('Cast', 'Role')],
       ['၈ မျိုး အသံခွဲ', 'ဇာတ်ကောင် ၈ မျိုး အသံခွဲမယ်', () => on('#rsCastOn'), speak('Cast', 'Role')],
       ['မူရင်းအရှည်', 'မူရင်း video အရှည်အတိုင်း ထုတ်မယ်', () => on('#rsKeepOn'), v => flip('#rsKeepOn', v)],
       ['Smart Speed', 'SMART SPEED RECAP', () => on('#rsKeepOn') && on('#rsSmartOn'), v => { if (v) flip('#rsKeepOn', true); if (!v || on('#rsKeepOn')) flip('#rsSmartOn', v); }]
