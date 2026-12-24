@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.pages.ai_recap_tool.twa",
+        "sha256_cert_fingerprints": ["C4:FC:C7:92:4F:20:CC:46:72:D2:30:63:D9:0D:87:12:4B:13:93:A0:34:E9:92:6A:1D:BA:42:2A:CF:F6:44:8F"]
+      }
+    }]
