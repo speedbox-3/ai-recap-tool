@@ -4979,7 +4979,6 @@
   const CUE_NOTE = $('#rsTrCueNote').textContent;
   const CUE_PRE = { recap: [['14', 'တို'], ['24', 'အလယ်'], ['36', 'ရှည်'], ['50', 'အရှည်ဆုံး']], subs: [['12', 'အတိုဆုံး'], ['16', 'တို'], ['20', 'အလယ်'], ['28', 'ရှည်']] };
   const CUE_NOTE_SUBS = 'Subtitles mode — စာတန်းတစ်ကြောင်းကို တိုတိုလေး ဖြတ်ရင် ဖတ်ရလွယ်ပါတယ် (၁၂ – ၂၈ ကို အကြံပြုပါတယ်)။ 5 – 200 ကြား ဂဏန်း ကိုယ်တိုင် ရိုက်လို့ရပါတယ်။ ဒီ mode ရဲ့ တန်ဖိုးကို AI Recap နဲ့ သီးခြား မှတ်ထားပါမယ်။';
-  const MODE_NOTE_SUBS = 'Subtitles mode — Video ထည့် → Step 2 စာထုတ် → Step 3 မြန်မာဘာသာပြန် → Step 5 Render။ Voice Over (Step 4) မပါပါ၊ မူရင်းအသံအတိုင်း ထားပြီး မြန်မာစာတန်းကို ဗီဒီယိုထဲ ထည့်ပေးပါမယ်။';
   const RETELL_IDS = ['#rsCpRt', '#rsCpSh', '#rsCpDl', '#rsCpCa', '#rsCpCu', '#rsCpDe', '#rsCpFa', '#rsCpCi', '#rsCpEm', '#rsCpDr', '#rsCpCo', '#rsCpLi', '#rsCpEx', '#rsCpHy'];
   let subPanelPending = false;
   const showIf = (n, on) => { if (n) n.style.display = on ? '' : 'none'; };
@@ -5018,7 +5017,7 @@
     const on = SUBS();
     el.classList.toggle('rs-subs', on);
     $$('#rsModeBar span').forEach(x => x.classList.toggle('on', x.dataset.md === MODE));
-    const mn = $('#rsModeNote'); mn.textContent = on ? MODE_NOTE_SUBS : ''; showIf(mn, on);
+    
     // Step 2: separate remembered cue length + shorter presets
     const pre = CUE_PRE[on ? 'subs' : 'recap'];
     $$('#rsTrPre .rs-tile').forEach((x, i) => { if (pre[i]) { x.dataset.v = pre[i][0]; x.textContent = pre[i][1] + ' (' + pre[i][0] + ')'; } });
