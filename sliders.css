@@ -1,0 +1,43 @@
+/* One slider look for the whole app: dark card, thin track, wide white handle */
+
+html body input[type=range][type=range] {
+  -webkit-appearance: none !important; appearance: none !important;
+  height: 40px !important; min-width: 0; padding: 0 4px !important;
+  background: #1e1e1e !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important;
+  outline: 0; cursor: pointer;
+}
+html body input[type=range][type=range]::-webkit-slider-runnable-track {
+  height: 4px !important; background: #0c0c0c !important; border: 0 !important; border-radius: 4px; box-shadow: none !important;
+}
+html body input[type=range][type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none !important; width: 44px !important; height: 28px !important; margin-top: -12px !important;
+  background: #fff !important; border: 0 !important; border-radius: 14px !important; box-shadow: none !important; transform: none !important;
+}
+html body input[type=range][type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(255,255,255,.35) !important; }
+html body input[type=range][type=range]::-moz-range-track { height: 4px; background: #0c0c0c; border: 0; border-radius: 4px; }
+html body input[type=range][type=range]::-moz-range-thumb { width: 44px; height: 28px; background: #fff; border: 0; border-radius: 14px; box-shadow: none; }
+/* the Hue slider keeps its colour strip */
+html body .lk-hue input[type=range][type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg,#5ac8fa,#8b5cf6,#ec4899,#ef4444,#f59e0b,#84cc16,#14b8a6,#38bdf8) !important; }
+
+/* rows: name on the left, bar in the middle, value on the right */
+html body label:has(> input[type=range]):not([hidden]) {
+  display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
+  box-sizing: border-box; width: 100%; min-height: 56px; margin: 4px 0; padding: 6px 12px;
+  background: #1e1e1e; color: #f2f2f2 !important; border-radius: 16px; text-align: left;
+}
+html body label:has(> input[type=range]) > input[type=range] { grid-column: 2; grid-row: 1; width: 100% !important; margin: 0 !important; }
+html body label:has(> input[type=range]) > span { display: contents; }
+html body label:has(> input[type=range]) b { grid-column: 3; grid-row: 1; justify-self: end; min-width: 42px; text-align: right; color: #f2f2f2 !important; }
+.rs-row:has(> label > input[type=range]) { flex-direction: column; align-items: stretch; gap: 0; }
+
+html body .rs-sr, html body .vp-ctl, html body .tvp-ctl, html body .lk-row:has(input[type=range]) {
+  box-sizing: border-box; min-height: 56px; padding: 6px 12px; background: #1e1e1e; border-radius: 16px;
+}
+html body .rs-sr > span, html body .vp-ctl > span, html body .tvp-ctl > span,
+html body .vp-ctl > b, html body .tvp-ctl > b { color: #f2f2f2 !important; }
+html body .rs-sr .rs-pill { background: none !important; color: #f2f2f2 !important; padding: 0; min-width: 0; text-align: right; }
+.rs-bl { background: #1e1e1e; border-radius: 16px; margin: 8px 0; }
+.rs-bl[hidden] { display: none; }
+
+/* Step 4 Speed: take the whole row, a half-width column leaves no room for the track */
+html body #rsVoNum > label:has(> input[type=range]) { grid-column: 1 / -1; }

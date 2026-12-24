@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "AI Recaps",
+  "short_name": "AI Recap",
+  "description": "Myanmar video auto-edit studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf6f3",
+  "theme_color": "#fbf6f3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
