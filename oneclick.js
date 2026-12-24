@@ -25,9 +25,10 @@
     // ခလုတ်သေး ၆ ခု — Step 3 / Step 4 ထဲက switch တွေကိုပဲ ဒီကနေ ဖွင့်/ပိတ် (AI Recap mode မှာပဲ ပြ)
     const style2 = document.createElement('style');
     style2.textContent = '#rsOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}.rs-subs #rsOpts{display:none}' +
-      '#rsOpts button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;text-align:left;font-size:12px;line-height:1.7;padding:7px 8px 7px 12px;border-radius:999px;border:1px solid rgba(139,92,246,.65);background:transparent;color:inherit}' +
+      '#rsOpts button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;text-align:left;font-size:12px;line-height:1.7;padding:7px 8px 7px 12px;border-radius:999px;border:1px solid rgba(139,92,246,.65)!important;background:transparent!important;box-shadow:none!important;color:inherit!important}' +
+      '#rsOpts button::before{content:none!important}' +
       '#rsOpts button::after{content:"OFF";flex:none;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(127,127,127,.3)}' +
-      '#rsOpts button[aria-pressed="true"]{background:linear-gradient(90deg,#3b82f6,#a855f7,#ec4899);color:#fff;border-color:transparent}' +
+      '#rsOpts button[aria-pressed="true"]{background:linear-gradient(90deg,#3b82f6,#a855f7,#ec4899)!important;color:#fff!important;border-color:transparent!important}' +
       '#rsOpts button[aria-pressed="true"]::after{content:"ON";background:#fff;color:#7c3aed}' +
       '#rsOpts button:disabled{opacity:.6}';
     document.head.appendChild(style2);
