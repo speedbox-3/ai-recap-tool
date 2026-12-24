@@ -1912,20 +1912,24 @@
   }
   async function askRoles(prompt, n, parser) { // same Gemini key / model rotation as the translation
     let cred = nextTransCredential(), lastErr;
-    for (let a = 0; a < 3; a++) {
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+  const pn = $('#rsPgN'), base = pn ? pn.textContent : '', t0 = Date.now(); // show the waiting time, so it never looks frozen
+  const tick = setInterval(() => { if (pn) pn.textContent = base + ' · AI ကို စောင့်နေသည် ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 1000);
+  try {
+  for (let a = 0; a < 3; a++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
       try {
         const res = await fetch(`https://vpn2-pro.herher650.workers.dev/?https://generativelanguage.googleapis.com/v1beta/models/${cred.model}:generateContent?key=${cred.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'ARRAY', items: { type: 'STRING' } }, temperature: 0.2 } }) });
         clearTimeout(timer);
-        if (!res.ok) { if ([400, 401, 403, 404, 429].includes(res.status)) { cred = advanceTransCredential() || cred; lastErr = new Error('HTTP ' + res.status); await sleep(retryBackoffMs(a)); continue; } throw new Error('HTTP ' + res.status); }
+        if (!res.ok) { if ([400, 401, 403, 404, 429].includes(res.status)) { cred = advanceTransCredential() || cred; lastErr = new Error('HTTP ' + res.status); log('⚠ AI ခွဲခြင်း ' + (a + 1) + '/3 — HTTP ' + res.status + '၊ ထပ်ကြိုးစားနေသည်'); await sleep(retryBackoffMs(a)); continue; } throw new Error('HTTP ' + res.status); }
         const data = await res.json(), raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
         if (!raw) throw new Error('Empty response from model');
         return (parser || parseRoles)(raw, n);
-      } catch (e) { clearTimeout(timer); lastErr = e && e.name === 'AbortError' ? new Error('Timeout') : e; cred = advanceTransCredential() || cred; }
+      } catch (e) { clearTimeout(timer); lastErr = e && e.name === 'AbortError' ? new Error('Timeout') : e; cred = advanceTransCredential() || cred; log('⚠ AI ခွဲခြင်း ' + (a + 1) + '/3 — ' + lastErr.message); }
       await sleep(retryBackoffMs(a));
     }
     throw lastErr || new Error('ကျား/မ ခွဲမရပါ');
+  } finally { clearInterval(tick); }
   }
   function rolesApplied(src) {
     const c = roleCounts(); roleRefresh();
@@ -1935,7 +1939,7 @@
   }
   const needTr = () => { if (!ST.subs.length || !ST.subs.some(x => (x.translatedText || '').trim())) { log('⚠ ဘာသာပြန်အရင်လုပ်ပါ (Step 3)'); return true; } return false; };
   // chunk size for the AI male/female split: the Chunk Size box if a number is typed, otherwise Auto = picked from the number of lines (at most 50 per request, split evenly, no tiny last chunk)
-  const roleChunkSize = n => { const v = parseInt(($('#rsRoleChunk') || {}).value, 10); return v >= 1 ? v : (n <= 50 ? Math.max(n, 1) : Math.ceil(n / Math.ceil(n / 50))); };
+  const roleChunkSize = n => { const v = parseInt(($('#rsRoleChunk') || {}).value, 10); return v >= 1 ? v : (n <= 25 ? Math.max(n, 1) : Math.ceil(n / Math.ceil(n / 25))); };
   // Part for the male/female split works like Part at the top of Step 3: type a Chunk Size and the Part list appears (Auto = no Part, every line). Part k is used by Prompt copy and Import roles; AI နဲ့ ခွဲမယ် still goes through all chunks by itself
   const roleTyped = () => { const v = parseInt(($('#rsRoleChunk') || {}).value, 10); return v >= 1 ? v : 0; };
   function refreshRoleParts() {
@@ -2026,7 +2030,7 @@
 
   // Chunk Size + Part for the 8-kind split: same idea as the ♂ / ♀ card (a typed Chunk Size is shared with Step 3's own Chunk Size box; Auto = by the number of lines, at most 50 per request)
   const castTyped = () => { const v = parseInt(($('#rsCastChunk') || {}).value, 10); return v >= 1 ? v : 0; };
-  const castChunkSize = n => castTyped() || (n <= 50 ? Math.max(n, 1) : Math.ceil(n / Math.ceil(n / 50)));
+  const castChunkSize = n => castTyped() || (n <= 25 ? Math.max(n, 1) : Math.ceil(n / Math.ceil(n / 25)));
   function refreshCastParts() {
     const sel = $('#rsCastPart'); if (!sel) return;
     const n = ST.subs.length, sz = castTyped(), parts = sz ? Math.max(Math.ceil(n / sz), 1) : 1, keep = +sel.value || 0;
