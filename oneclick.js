@@ -22,29 +22,47 @@
     msg.id = 'rsOneMsg'; msg.className = 'rs-note';
     note.after(btn, msg);
 
-    // ခလုတ်သေး ၃ ခု — Step 4 ထဲက switch တွေကိုပဲ ဒီကနေ ဖွင့်/ပိတ် (AI Recap mode မှာပဲ ပြ)
+    // ခလုတ်သေး ၆ ခု — Step 3 / Step 4 ထဲက switch တွေကိုပဲ ဒီကနေ ဖွင့်/ပိတ် (AI Recap mode မှာပဲ ပြ)
     const style2 = document.createElement('style');
-    style2.textContent = '#rsOpts{display:flex;gap:6px;margin:10px 0 0}.rs-subs #rsOpts{display:none}' +
-      '#rsOpts button{flex:1;font-size:12px;line-height:1.5;padding:8px 4px;border-radius:999px;border:1px solid rgba(139,92,246,.65);background:transparent;color:inherit}' +
+    style2.textContent = '#rsOpts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}.rs-subs #rsOpts{display:none}' +
+      '#rsOpts button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;text-align:left;font-size:12px;line-height:1.7;padding:7px 8px 7px 12px;border-radius:999px;border:1px solid rgba(139,92,246,.65);background:transparent;color:inherit}' +
+      '#rsOpts button::after{content:"OFF";flex:none;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(127,127,127,.3)}' +
       '#rsOpts button[aria-pressed="true"]{background:linear-gradient(90deg,#3b82f6,#a855f7,#ec4899);color:#fff;border-color:transparent}' +
+      '#rsOpts button[aria-pressed="true"]::after{content:"ON";background:#fff;color:#7c3aed}' +
       '#rsOpts button:disabled{opacity:.6}';
     document.head.appendChild(style2);
     const opts = document.createElement('div'); opts.id = 'rsOpts';
     note.after(opts);
     const on = id => !!($(id) && $(id).checked);
     const flip = (id, v) => { const c = $(id); if (!c || c.checked === v) return; c.checked = v; c.dispatchEvent(new Event('change', { bubbles: true })); };
-    let voiceDirty = false; // ကျား/မ ပြောင်းရင် အသံ ပြန်ထုတ်ရမယ်
+    let voiceDirty = false; // အသံခွဲ setting ပြောင်းရင် အသံ ပြန်ထုတ်ရမယ်
+    // ကျား/မ နဲ့ ၈ မျိုး က တစ်ခုပဲ သုံးလို့ရတာမို့ တစ်ဖက်ဖွင့်ရင် ကျန်တစ်ဖက်ကို ပိတ်
+    const PAIR = { Role: ['#rsRoleOpen', '#rsRolesOn'], Cast: ['#rsCastOpen', '#rsCastOn'] };
+    const off = k => PAIR[k].forEach(id => flip(id, false));
+    const split = (k, other) => v => {
+      const [open, voice] = PAIR[k];
+      if (v) off(other);
+      flip(open, v); flip(voice, v); voiceDirty = true;
+    };
+    const speak = (k, other) => v => {
+      const [open, voice] = PAIR[k];
+      if (v) { off(other); flip(open, true); }
+      flip(voice, v); voiceDirty = true;
+    };
     const chips = [
-      ['♂♀ အသံခွဲ', () => on('#rsRolesOn'), v => { flip('#rsRolesOn', v); voiceDirty = true; }],
-      ['မူရင်းအရှည်', () => on('#rsKeepOn'), v => flip('#rsKeepOn', v)],
-      ['Smart Speed', () => on('#rsKeepOn') && on('#rsSmartOn'), v => { if (v) flip('#rsKeepOn', true); if (!v || on('#rsKeepOn')) flip('#rsSmartOn', v); }]
-    ].map(([label, get, set]) => {
-      const c = document.createElement('button'); c.type = 'button'; c.textContent = label; opts.appendChild(c);
+      ['♂♀ ခွဲရန်', 'ယောက်ျား / မိန်းမ အသံ ခွဲရန်', () => on('#rsRoleOpen'), split('Role', 'Cast')],
+      ['♂♀ အသံခွဲမယ်', 'ယောက်ျား / မိန်းမ အသံ ခွဲမယ်', () => on('#rsRolesOn'), speak('Role', 'Cast')],
+      ['၈ မျိုး ခွဲရန်', 'ဇာတ်ကောင် ၈ မျိုး ခွဲရန်', () => on('#rsCastOpen'), split('Cast', 'Role')],
+      ['၈ မျိုး အသံခွဲ', 'ဇာတ်ကောင် ၈ မျိုး အသံခွဲမယ်', () => on('#rsCastOn'), speak('Cast', 'Role')],
+      ['မူရင်းအရှည်', 'မူရင်း video အရှည်အတိုင်း ထုတ်မယ်', () => on('#rsKeepOn'), v => flip('#rsKeepOn', v)],
+      ['Smart Speed', 'SMART SPEED RECAP', () => on('#rsKeepOn') && on('#rsSmartOn'), v => { if (v) flip('#rsKeepOn', true); if (!v || on('#rsKeepOn')) flip('#rsSmartOn', v); }]
+    ].map(([label, full, get, set]) => {
+      const c = document.createElement('button'); c.type = 'button'; c.textContent = label; c.title = full; c.setAttribute('aria-label', full); opts.appendChild(c);
       c.addEventListener('click', () => { set(!get()); paintChips(); });
       return [c, get];
     });
     function paintChips() { chips.forEach(([c, get]) => { c.setAttribute('aria-pressed', String(get())); c.disabled = running; }); }
-    setInterval(paintChips, 800); // Step 4 ထဲကနေ ပြောင်းရင်လည်း လိုက်ပြောင်းအောင်
+    setInterval(paintChips, 800); // Step 3 / 4 ထဲကနေ ပြောင်းရင်လည်း လိုက်ပြောင်းအောင်
 
     let running = false, stop = false, waiting = false;
     const paint = () => { btn.textContent = running ? '■ One Click ရပ်မည်' : '⚡ One Click'; };
@@ -62,8 +80,22 @@
 
     async function runAll() {
       running = true; stop = false; paint();
-      const subs = !!$('.rs-subs'), split = !subs && on('#rsRolesOn'), total = subs ? 2 : split ? 4 : 3;
+      const subs = !!$('.rs-subs');
+      const role = !subs && (on('#rsRoleOpen') || on('#rsRolesOn')), cast = !subs && (on('#rsCastOpen') || on('#rsCastOn'));
+      const total = subs ? 2 : 3 + role + cast;
       let redone = false; // အရှေ့အဆင့် ပြန်လုပ်ရင် အသံကိုလည်း ပြန်ထုတ်ရမယ်
+      // AI နဲ့ ခွဲခြင်း (စာအသစ်ဖြစ်ရင် သို့ မခွဲရသေးရင်)
+      const splitAI = async (btnSel, cntSel, voiceSel, what) => {
+        if (!redone && /[♂♀][^·]*[1-9]/.test((($(cntSel) || {}).textContent) || '')) return;
+        say(what + ' ခွဲနေသည်...');
+        const keepVoice = on(voiceSel), pg = $('#rsPgL'); // ခွဲပြီးရင် app က အသံခွဲ switch ကို အလိုလို ဖွင့်လို့ ရွေးထားတာကို ပြန်ထား
+        if (pg) pg.textContent = '';
+        await press(btnSel);
+        if (stop) return;
+        if (!(((pg || {}).textContent) || '').includes('ခွဲပြီး')) throw new Error(what + ' မခွဲနိုင်ပါ။ Gemini key ကို စစ်ပါ');
+        flip(voiceSel, keepVoice);
+        voiceDirty = true;
+      };
       try {
         if (!done(2)) {
           redone = true; say('1/' + total + ' · စာသား ထုတ်နေသည်...');
@@ -77,16 +109,10 @@
           if (stop) return say('ရပ်လိုက်ပါပြီ');
           if (!done(3) || !info(3).trim()) throw new Error('ဘာသာမပြန်နိုင်ပါ။ API KEYS မှာ Gemini key ကို စစ်ပါ');
         }
-        // ကျား/မ ခွဲခြင်း (စာအသစ်ဖြစ်ရင် သို့ မခွဲရသေးရင်)
-        const noRoles = () => !/[♂♀][^·]*[1-9]/.test((($('#rsRoleCnt') || {}).textContent) || '');
-        if (split && (redone || noRoles())) {
-          say('3/4 · ကျား/မ ခွဲနေသည်...');
-          await press('#rsRoleAi');
-          if (stop) return say('ရပ်လိုက်ပါပြီ');
-          const label = (($('#rsPgL') || {}).textContent) || '';
-          if (!label.includes('ခွဲပြီး')) throw new Error('ကျား/မ မခွဲနိုင်ပါ။ Gemini key ကို စစ်ပါ');
-          voiceDirty = true;
-        }
+        if (role) await splitAI('#rsRoleAi', '#rsRoleCnt', '#rsRolesOn', 'ကျား/မ');
+        if (stop) return say('ရပ်လိုက်ပါပြီ');
+        if (cast) await splitAI('#rsCastAi', '#rsCastCnt', '#rsCastOn', 'ဇာတ်ကောင် ၈ မျိုး');
+        if (stop) return say('ရပ်လိုက်ပါပြီ');
         if (!subs && (redone || voiceDirty || !done(4))) {
           say(total + '/' + total + ' · အသံ ထုတ်နေသည်...');
           await press('#rsVo');
